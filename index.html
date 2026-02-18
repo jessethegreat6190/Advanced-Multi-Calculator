@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Calculator & Converter</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --primary: #4a90e2;
+            --secondary: #2c3e50;
+            --white: #ffffff;
+            --accent: #e74c3c;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .main-container {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            width: 360px;
+        }
+        header { text-align: center; margin-bottom: 25px; }
+        header h1 { font-size: 1.2rem; color: var(--secondary); margin-bottom: 15px; }
+        .tabs { display: flex; background: #eee; padding: 5px; border-radius: 8px; }
+        .tab-btn { flex: 1; border: none; padding: 10px; background: none; cursor: pointer; font-weight: 600; color: #666; border-radius: 6px; transition: 0.3s; }
+        .tab-btn.active { background: var(--white); color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .tab-content.hidden { display: none; }
+        .calculator #display {
+            width: 100%; height: 60px; font-size: 24px; text-align: right;
+            margin-bottom: 15px; padding: 10px; border: 1px solid #ddd;
+            border-radius: 8px; box-sizing: border-box; background: #f8f9fa; color: var(--secondary);
+        }
+        .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button { padding: 15px; font-size: 1rem; border: 1px solid #eee; border-radius: 8px; background: var(--white); cursor: pointer; transition: 0.2s; }
+        button:hover { background: #f0f0f0; }
+        .btn-op { background: #f8f9fa; color: var(--primary); font-weight: bold; }
+        .btn-clear { background: #fff5f5; color: var(--accent); }
+        .btn-equals { background: var(--primary); color: white; font-weight: bold; }
+        .converter h3 { font-size: 1rem; color: var(--secondary); margin-bottom: 20px; }
+        .conv-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .conv-row input { flex: 2; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+        .conv-row select { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #f8f9fa; }
+        .conv-arrow { text-align: center; font-size: 20px; color: var(--primary); margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <header>
+            <h1>Advanced Multi-Calculator</h1>
+            <div class="tabs">
+                <button class="tab-btn active" id="math-btn">Basic Math</button>
+                <button class="tab-btn" id="conv-btn">Unit Converter</button>
+            </div>
+        </header>
+
+        <section id="math-tab" class="tab-content">
+            <div class="calculator">
+                <input type="text" id="display" readonly>
+                <div class="buttons">
+                    <button class="btn-clear" id="clear">C</button>
+                    <button class="btn-op" onclick="appendOp('/')">÷</button>
+                    <button class="btn-op" onclick="appendOp('*')">×</button>
+                    <button class="btn-op" id="back">⌫</button>
+                    
+                    <button onclick="appendNumber('7')">7</button>
+                    <button onclick="appendNumber('8')">8</button>
+                    <button onclick="appendNumber('9')">9</button>
+                    <button class="btn-op" onclick="appendOp('-')">-</button>
+                    
+                    <button onclick="appendNumber('4')">4</button>
+                    <button onclick="appendNumber('5')">5</button>
+                    <button onclick="appendNumber('6')">6</button>
+                    <button class="btn-op" onclick="appendOp('+')">+</button>
+                    
+                    <button onclick="appendNumber('1')">1</button>
+                    <button onclick="appendNumber('2')">2</button>
+                    <button onclick="appendNumber('3')">3</button>
+                    <button class="btn-equals" id="calc">=</button>
+                    
+                    <button onclick="appendNumber('0')">0</button>
+                    <button onclick="appendNumber('.')">.</button>
+                    <button class="btn-op" onclick="appendOp('**')">xʸ</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="converter-tab" class="tab-content hidden">
+            <div class="converter">
+                <h3>Length & Height Converter</h3>
+                <div class="conv-row">
+                    <input type="number" id="unit-input" placeholder="Value">
+                    <select id="unit-from">
+                        <option value="m">Meters (m)</option>
+                        <option value="cm">Centimeters (cm)</option>
+                        <option value="ft">Feet (ft)</option>
+                        <option value="in">Inches (in)</option>
+                    </select>
+                </div>
+                <div class="conv-arrow">⇅</div>
+                <div class="conv-row">
+                    <input type="number" id="unit-result" readonly>
+                    <select id="unit-to">
+                        <option value="cm">Centimeters (cm)</option>
+                        <option value="m">Meters (m)</option>
+                        <option value="ft">Feet (ft)</option>
+                        <option value="in">Inches (in)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const mathBtn = document.getElementById('math-btn');
+        const convBtn = document.getElementById('conv-btn');
+        const mathTab = document.getElementById('math-tab');
+        const convTab = document.getElementById('converter-tab');
+
+        function switchTab(tab) {
+            if(tab === 'math') {
+                mathTab.classList.remove('hidden');
+                convTab.classList.add('hidden');
+                mathBtn.classList.add('active');
+                convBtn.classList.remove('active');
+            } else {
+                mathTab.classList.add('hidden');
+                convTab.classList.remove('hidden');
+                mathBtn.classList.remove('active');
+                convBtn.classList.add('active');
+            }
+        }
+        mathBtn.onclick = () => switchTab('math');
+        convBtn.onclick = () => switchTab('converter');
+
+        window.appendNumber = (num) => display.value += num;
+        window.appendOp = (op) => display.value += op;
+        document.getElementById('clear').onclick = () => display.value = '';
+        document.getElementById('back').onclick = () => display.value = display.value.slice(0, -1);
+        document.getElementById('calc').onclick = () => {
+            try {
+                if (!display.value.trim()) return;
+                const result = new Function('return ' + display.value)();
+                display.value = Number.isFinite(result) ? +result.toFixed(8) : 'Error';
+            } catch (e) { display.value = 'Error'; }
+        };
+
+        const unitIn = document.getElementById('unit-input');
+        const unitFrom = document.getElementById('unit-from');
+        const unitTo = document.getElementById('unit-to');
+        const unitRes = document.getElementById('unit-result');
+
+        function convert() {
+            const val = parseFloat(unitIn.value);
+            if (isNaN(val)) { unitRes.value = ''; return; }
+            const units = { m: 1, cm: 0.01, ft: 0.3048, in: 0.0254 };
+            const final = (val * units[unitFrom.value]) / units[unitTo.value];
+            unitRes.value = +final.toFixed(4);
+        }
+        unitIn.oninput = convert;
+        unitFrom.onchange = convert;
+        unitTo.onchange = convert;
+    </script>
+</body>
+</html>
